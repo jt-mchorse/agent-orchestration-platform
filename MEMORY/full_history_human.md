@@ -2284,3 +2284,18 @@ wrote. Locations now use the same backtick handling the eval comment has used
 since #244, moved into one shared helper, so any file name shows exactly as
 written. File names containing a line break are refused, and the golden-file
 validator refuses them too. PR #297, built on #296.
+
+## 2026-12-02 — The lockfile no longer pins packages with known advisories that an in-range update fixes (#298)
+
+The committed `package-lock.json` pinned versions of several packages that
+have published security advisories, even though fixed versions exist inside
+the ranges `package.json` already allows. On a clean install `npm audit
+--omit=dev` reported 10 vulnerabilities (2 critical) and the full `npm audit`
+reported 19. This session committed the lockfile that `npm audit fix` writes
+without `--force`. `package.json` did not change and no source changed. After
+it, the runtime audit reports 1 (zod, high) and the full audit reports 6. The
+six that remain all need a major version bump: zod 3 to 4 at runtime, and
+vitest 1 to 4 for the dev-only ones (vitest, tinypool, vite, vite-node,
+esbuild). Those are written up in #299 for JT to decide. The suite is
+unchanged at 1264 passed and 14 skipped; the skipped tests are the Postgres
+ones that need a database. PR #300.

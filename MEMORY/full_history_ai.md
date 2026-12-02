@@ -3059,3 +3059,23 @@ context_for_next_session:
   - "ONLY_CR_LF_REFUSED_IN_file_tab_and_other_controls_render_inside_the_span_cli_prompt_sanitises_controls_since_257"
 followups: []
 ---
+
+---
+session: 2026-12-02T08:21Z
+issue: 298
+branch: session/2026-11-30-0825-issue-298
+focus: COMMITTED_LOCKFILE_PINNED_PACKAGES_WITH_PUBLISHED_ADVISORIES_NOW_THE_LOCKFILE_npm_audit_fix_WITHOUT_FORCE_WRITES_package_json_UNCHANGED
+phase: shipped
+delta:
+  files_changed: 1
+  tests_added: 0
+  suite: "1264 passed 14 skipped (unchanged); typecheck clean; eval --dry-run rc 0; build rc 0"
+decisions_made: []
+measured: "origin/main 5d404da, clean npm ci, npm 11.8.0: npm audit --omit=dev 10 (2 moderate, 6 high, 2 critical); npm audit 19 (4 moderate, 11 high, 4 critical). After npm audit fix without --force and a clean npm ci: --omit=dev 1 high (zod); full 6 (2 moderate, 2 high, 2 critical: zod, vitest, tinypool, vite, vite-node, esbuild). npm reported 1 package added, 20 changed. No tests added; the audit is the before/after check. PR #300."
+context_for_next_session:
+  - "REMAINING_ADVISORIES_NEED_zod_4_AND_vitest_4_BOTH_SEMVER_MAJOR_TRACKED_IN_299_JT_GATED"
+  - "mcp_sdk_IS_NOW_1_32_2_AND_hono_node_server_IS_2_1_11_the_sdk_declares_caret_1_19_9_OR_caret_2_0_5"
+  - "THE_14_SKIPS_ARE_DATABASE_URL_GATED_13_IN_pg_store_test_1_IN_pg_store_transaction_test_NOT_RUN_LOCALLY"
+  - "AUDIT_COUNTS_DRIFT_BY_DAY_proxy_addr_WAS_PUBLISHED_BETWEEN_11_30_AND_12_02_remeasure_do_not_copy"
+followups: ["#299"]
+---
