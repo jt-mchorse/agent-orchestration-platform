@@ -24,7 +24,7 @@
 
 import { promises as fs } from "node:fs";
 
-import { findingSchema } from "../tools/post-review-comment.js";
+import { findingSchema, reviewSchema } from "../tools/post-review-comment.js";
 
 /** One row-level (single-JSON-document, single-finding) issue. */
 export interface ValidationFinding {
@@ -365,6 +365,28 @@ function _validateGoldenSchema(
   } else {
     for (let i = 0; i < fs_.length; i++) {
       _validateFindingEntry(fs_[i], i, findings);
+    }
+  }
+  // The review-level fields get the same treatment #294 gave each finding:
+  // `post_review_comment`'s own schema has the last word. The checks above
+  // took any string for `summary`, so `"summary": ""` validated clean and
+  // failed input_validation when the Review was posted (#301). Issues inside
+  // a finding were reported by `_validateFindingEntry`, and a field the checks
+  // above already reported is not reported twice.
+  const result = reviewSchema.safeParse(review);
+  if (!result.success) {
+    const reported = new Set(findings.map((f) => f.jsonPath));
+    for (const issue of result.error.issues) {
+      const field = issue.path.length > 0 ? String(issue.path[0]) : undefined;
+      if (field === "findings" && issue.path.length > 1) continue;
+      const at = field === undefined ? "golden_review" : `golden_review.${field}`;
+      if (reported.has(at)) continue;
+      reported.add(at);
+      findings.push({
+        code: field === undefined ? `golden_review.${issue.code}` : `golden_review.${field}_invalid`,
+        reason: `${at}: ${issue.message}`,
+        jsonPath: at,
+      });
     }
   }
   return recommendation;
