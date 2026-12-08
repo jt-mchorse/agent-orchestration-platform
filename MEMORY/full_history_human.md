@@ -2299,3 +2299,19 @@ vitest 1 to 4 for the dev-only ones (vitest, tinypool, vite, vite-node,
 esbuild). Those are written up in #299 for JT to decide. The suite is
 unchanged at 1264 passed and 14 skipped; the skipped tests are the Postgres
 ones that need a database. PR #300.
+
+## 2026-12-08 — The golden validator refuses an empty summary, as the poster does (#301)
+
+`npm run validate -- --golden` reported `ok` for a golden review whose
+summary was the empty string. The review-posting tool refuses such a review,
+because it requires a summary of at least one character. The validator only
+checked that the summary was a string. The three review-level rules (summary,
+findings, recommendation) now live in one exported schema that the tool and
+the validator both use, so the two cannot drift apart on those fields. An
+empty summary is now reported once, at `golden_review.summary`, with exit
+code 1. Problems the validator already reported keep their existing codes.
+A summary of only spaces is still accepted, because the tool accepts it. The
+suite went from 1264 to 1278 passed, with the same 14 Postgres tests skipped.
+The change was written on 2026-12-07 by a session that was interrupted before
+pushing; this session re-ran the reproduction, the revert check and the gates
+before opening PR #302.

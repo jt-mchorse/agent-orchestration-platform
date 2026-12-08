@@ -40,10 +40,11 @@ function findingAnchor(f: PostedFinding): string {
   return range ? `lines ${range}` : "";
 }
 
-const inputSchema = z.object({
-  owner: z.string().min(1),
-  repo: z.string().min(1),
-  number: z.number().int().positive(),
+// The part of the input that is the canonical `Review` (src/agent/types.ts).
+// Exported so `validateGolden` (src/eval/validate.ts) checks a golden's
+// review-level fields against this same schema: an empty `summary` validated
+// clean and was refused here (#301).
+export const reviewSchema = z.object({
   summary: z.string().min(1),
   findings: z.array(findingSchema),
   // Underscored to match the canonical Review["recommendation"] (src/agent/types.ts)
@@ -51,6 +52,13 @@ const inputSchema = z.object({
   // A space-separated enum here rejected the synthesized Review this HITL tool
   // is meant to post (#63).
   recommendation: z.enum(["request_changes", "approve_with_comments", "approve"]),
+});
+
+const inputSchema = z.object({
+  owner: z.string().min(1),
+  repo: z.string().min(1),
+  number: z.number().int().positive(),
+  ...reviewSchema.shape,
 });
 
 const outputSchema = z.object({
