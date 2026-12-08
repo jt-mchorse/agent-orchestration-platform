@@ -3079,3 +3079,23 @@ context_for_next_session:
   - "AUDIT_COUNTS_DRIFT_BY_DAY_proxy_addr_WAS_PUBLISHED_BETWEEN_11_30_AND_12_02_remeasure_do_not_copy"
 followups: ["#299"]
 ---
+
+---
+session: 2026-12-08T08:23Z
+issue: 301
+branch: session/2026-12-07-0823-issue-301
+focus: VALIDATE_GOLDEN_CHECKED_summary_FOR_TYPE_ONLY_SO_AN_EMPTY_SUMMARY_VALIDATED_CLEAN_AND_post_review_comment_REFUSED_IT_NOW_THE_EXPORTED_reviewSchema_HAS_THE_LAST_WORD_ON_THE_THREE_REVIEW_FIELDS
+phase: shipped
+delta:
+  files_changed: 3
+  tests_added: 14
+  suite: "1278 passed 14 skipped (was 1264); typecheck clean; build rc 0; eval --dry-run rc 0; Node 20.9.0 and 25.5.0"
+decisions_made: []
+measured: "origin/main 17ccd89: validate --golden on summary '' with no findings printed 'ok findings=0 recommendation=approve' rc 0. After: one finding golden_review.summary_invalid at golden_review.summary, rc 1; both committed goldens ok rc 0. Differential test over 3 fields x 12 values plus the field dropped: validator and tool input schema agree. Revert of validate.ts with the reviewSchema export kept: 4 red / 10 green (accepted-summary, committed-golden, six existing-code, bad-finding controls). Full src revert: the test file does not load (reviewSchema undefined), 0 tests, not a probe. PR #302. Commit was written 2026-12-07 by an interrupted session and re-verified here."
+context_for_next_session:
+  - "reviewSchema_IS_EXPORTED_FROM_post_review_comment_AND_THE_TOOL_INPUT_SCHEMA_SPREADS_ITS_SHAPE_a_new_review_level_field_or_a_narrowing_reaches_validateGolden_and_the_differential_test"
+  - "WHITESPACE_ONLY_SUMMARY_IS_ACCEPTED_BY_BOTH_the_tool_rule_is_min_1_not_trimmed"
+  - "A_NEW_TEST_FILE_IS_COMPILED_BY_THE_TWO_BUILT_LAYOUT_TESTS_AND_READ_BY_THE_git_ls_files_CONTROL_BYTE_LOCK_so_a_baseline_run_must_account_for_it"
+  - "LOCAL_opt_homebrew_node_at_20_IS_A_SYMLINK_TO_NODE_25_use_the_nvm_v20_9_0_binary_for_a_CI_shaped_run"
+followups: []
+---
