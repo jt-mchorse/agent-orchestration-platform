@@ -2315,3 +2315,27 @@ suite went from 1264 to 1278 passed, with the same 14 Postgres tests skipped.
 The change was written on 2026-12-07 by a session that was interrupted before
 pushing; this session re-ran the reproduction, the revert check and the gates
 before opening PR #302.
+
+## 2026-12-18 — The documented capture command works for a PR with no description (#304)
+
+`fixtures/sample-prs/SCHEMA.md` documents a short pipeline for turning a real
+pull request into a fixture, and the pipeline ends by validating what it
+wrote. For a pull request with no description GitHub returns `body: null`,
+the pipeline copied that through, and the validator refused it because it
+wants a string. So the documented block failed at its own last line. The
+block now writes `body: (.body // "")`, which turns a missing description
+into an empty string and leaves a real one alone. Run against a public pull
+request with no description, the block failed with one finding before the
+change and validates cleanly after it. New tests read the jq programs out of
+SCHEMA.md and run them, so the document and the validator are checked against
+each other rather than against a copy. Those tests need `jq`; they skip
+where it is not installed, except in CI, where a missing `jq` is a failure.
+SCHEMA.md also now says that GitHub can report three file statuses (`copied`,
+`changed`, `unchanged`) that schema v1 does not accept. Whether to accept
+them is left for JT. The suite went from 1278 to 1283 passed on Node 25, with
+the same 14 Postgres tests skipped. On the local Node 20.9.0 the two
+capture-demo test files hang because the demo script does not exit there;
+that is unrelated to this change and they pass on Node 25. The edit was
+drafted on 2026-12-16 by a session that was interrupted before committing;
+this session re-ran the reproduction, the revert check and the gates before
+opening PR #305.
