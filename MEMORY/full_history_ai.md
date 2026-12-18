@@ -3099,3 +3099,23 @@ context_for_next_session:
   - "LOCAL_opt_homebrew_node_at_20_IS_A_SYMLINK_TO_NODE_25_use_the_nvm_v20_9_0_binary_for_a_CI_shaped_run"
 followups: []
 ---
+
+---
+session: 2026-12-18T08:33Z
+issue: 304
+branch: session/2026-12-16-0826-issue-304
+focus: SCHEMA_MD_CAPTURE_COMMAND_COPIED_body_AS_GITHUB_RETURNS_IT_null_FOR_A_PR_WITH_NO_DESCRIPTION_AND_THE_BLOCKS_OWN_VALIDATE_STEP_REFUSED_IT_NOW_body_IS_dot_body_ALTERNATIVE_EMPTY_STRING_AND_THE_DOCUMENTED_JQ_PROGRAMS_ARE_RUN_BY_A_TEST
+phase: shipped
+delta:
+  files_changed: 2
+  tests_added: 5
+  suite: "1283 passed 14 skipped on Node 25.5.0 (was 1278); typecheck clean; eval --dry-run rc 0; Node 20.9.0 local 1276 passed 14 skipped with the two capture-demo test files excluded"
+decisions_made: []
+measured: "origin/main bbdadfc: the documented block run verbatim against octocat/Hello-World#11923 (body null) ended 'pr.body must be a string, got null' findings=1 rc 1; the committed vsas fixture with pr.body set to null failed the same way. After: 'ok findings=0 schema_version=1' rc 0 with pr.body ''. Revert of SCHEMA.md with the tests kept: 2 red / 3 green of the 5 new tests (real-description, empty-description and envelope controls); the 3 existing #165 tests green on both trees. GitHub OpenAPI diff-entry.status enum read in this session: added, removed, modified, renamed, copied, changed, unchanged. PR #305. Draft was written 2026-12-16 by an interrupted session and re-verified here."
+context_for_next_session:
+  - "test_sample_prs_capture_command_READS_THE_THREE_JQ_PROGRAMS_OUT_OF_SCHEMA_MD_AND_RUNS_THEM_WITH_jq_a_change_to_the_block_is_exercised_not_just_matched_as_text"
+  - "THE_JQ_RUNNING_TESTS_SKIP_WITHOUT_jq_EXCEPT_WHEN_CI_IS_SET_where_a_missing_jq_fails"
+  - "FILE_STATUS_copied_changed_unchanged_ARE_NOT_IN_SCHEMA_V1_SCHEMA_MD_STATES_THE_LIMIT_accepting_or_mapping_them_is_a_JT_decision_not_made"
+  - "LOCAL_nvm_NODE_20_9_0_WITH_npm_10_1_0_scripts_capture_demo_sh_DOES_NOT_EXIT_its_cleanup_waits_on_a_server_that_outlives_SIGTERM_so_the_two_capture_demo_test_files_hang_there_they_pass_on_Node_25_5_0_with_npm_11_8_0"
+followups: []
+---
