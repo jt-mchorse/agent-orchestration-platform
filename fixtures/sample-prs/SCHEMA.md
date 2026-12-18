@@ -75,7 +75,7 @@ To add a new fixture from a real PR:
 
 ```bash
 gh api repos/<owner>/<repo>/pulls/<N> \
-  --jq '{number, title, body, state, merged, base: .base.ref, head: .head.ref, additions, deletions, changed_files, html_url, created_at}' \
+  --jq '{number, title, body: (.body // ""), state, merged, base: .base.ref, head: .head.ref, additions, deletions, changed_files, html_url, created_at}' \
   > /tmp/pr.json
 gh api repos/<owner>/<repo>/pulls/<N>/files --paginate \
   --jq '[.[] | {filename, status, additions, deletions, changes, patch}]' > /tmp/files.json
@@ -90,3 +90,16 @@ its `base` and `head` are objects, and the schema wants the branch refs
 lived in `docs/use-case.md`; it never did. `--paginate` prints one array per
 page, so the files are `(.[1:] | add)`, all pages, not `.[1]`, the first
 page only. With `?per_page=10` a 35-file PR kept 10. (#165)
+
+`body` is `(.body // "")` because GitHub returns `body: null` for a PR that
+has no description, and the schema wants a string (`pr.body must be a string,
+got null`); a real description is kept as it is. A file entry with no `patch`
+key (binary, or too large) comes out of the files projection as `patch: null`,
+which the schema allows. (#304)
+
+`status` is copied as GitHub returns it. GitHub's REST description lists seven
+values for a PR file: `added`, `removed`, `modified`, `renamed`, `copied`,
+`changed` and `unchanged`. Schema v1 has the first four, so a capture of a PR
+with a `copied`, `changed` or `unchanged` file stops at the validate step with
+`status ... not in {added, modified, removed, renamed}`. That is the schema's
+limit, not a capture mistake; such a PR cannot be a v1 fixture as it stands.
