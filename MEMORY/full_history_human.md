@@ -2339,3 +2339,36 @@ that is unrelated to this change and they pass on Node 25. The edit was
 drafted on 2026-12-16 by a session that was interrupted before committing;
 this session re-ran the reproduction, the revert check and the gates before
 opening PR #305.
+
+## 2026-12-23 — The run list showed one page and called it the total (#306)
+
+The trace viewer's list of runs asked the server for 50 runs once and printed
+the number it got in the heading. With more than 50 runs stored, the heading
+read "Runs (50)" as though that were all of them, and the older runs could
+not be reached from the page, even though the server has always been able to
+serve later pages. The list now asks for 51 rows at a time. The 51st is never
+shown; its presence tells the page that older runs exist. When they do, the
+heading reads "Runs (newest 50 shown; older runs not loaded)" and a "Load
+older runs" button fetches the next 50 and adds them underneath. Once
+everything is loaded the heading goes back to a plain count. With 50 runs or
+fewer the page looks exactly as it did. Nothing changed on the server.
+
+Rendered in a scratch jsdom setup against a real trace server holding 120
+runs, the old page showed "Runs (50)" and stopped at the 71st run; the new
+one reaches all 120 in two clicks. If a new run is recorded between two
+clicks, the server's pages shift by one, so the page drops any row it already
+has rather than showing it twice, and no older run is skipped. The new run
+itself only appears after a reload, as before. If more than 50 runs arrive
+between clicks, the overflow is added below older rows; that is tested and
+written down rather than fixed. If loading an older page fails, the rows
+already on screen stay and the error appears beside the button.
+
+One server limit surfaced: the list endpoint will not go past offset 10,000
+and silently serves the page at that offset again. The viewer now notices,
+because the server reports the offset it used, and shows an error instead of
+a button that does nothing. Runs beyond that point still cannot be listed;
+changing the cap is left for JT. The suite went from 1283 to 1303 passed on
+Node 25, with the same 14 Postgres tests skipped; on the local Node 20.9.0
+it is 1296 passed with the two capture-demo files excluded, for the same
+unrelated reason as last session. The render was checked in jsdom, not in a
+real browser. PR #307.
