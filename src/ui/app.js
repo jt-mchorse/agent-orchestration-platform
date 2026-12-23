@@ -146,20 +146,81 @@ function useHashRoute() {
   return runIdFromHash(hash);
 }
 
+// The run list pages (#306). It fetched `/api/runs?limit=50` once and headed the
+// table "Runs (${runs.length})", so a store holding more than 50 runs read
+// "Runs (50)" as if that were the total and the older runs could not be reached.
+// The response is `{runs, limit, offset}` with no total, so each request asks
+// for one row more than a page: a 51st row means older runs exist. That row is
+// not shown; the next page starts at it.
+const RUNS_PAGE_SIZE = 50;
+
+// The list before its first page has loaded.
+const NO_RUNS = { runs: [], nextOffset: 0, hasMore: false };
+
+function runsPageUrl(offset) {
+  return "/api/runs?limit=" + (RUNS_PAGE_SIZE + 1) + "&offset=" + offset;
+}
+
+// *list* with the `/api/runs` response *data* for the page at `list.nextOffset`
+// appended.
+//
+// Rows whose `run_id` is already shown are dropped. The server orders newest
+// first, so a run written between two page fetches pushes every older run one
+// offset down and the next page begins with a row the previous page ended on.
+// `nextOffset` advances by the rows the server returned for the page, not by
+// the rows appended, so the dropped duplicate is not fetched again.
+//
+// The server caps `offset` (at 10,000) and echoes the offset it used. A request
+// past the cap gets the page AT the cap again: every row a duplicate and a 51st
+// row present, so the button would add nothing on every click. That is an
+// error to show, not a page to append.
+function appendRunsPage(list, data) {
+  if (data.offset !== list.nextOffset) {
+    throw new Error(
+      `the server answered offset ${data.offset} for offset ${list.nextOffset}; older runs cannot be listed`,
+    );
+  }
+  const page = data.runs.slice(0, RUNS_PAGE_SIZE);
+  const shown = new Set(list.runs.map((r) => r.run_id));
+  return {
+    runs: list.runs.concat(page.filter((r) => !shown.has(r.run_id))),
+    nextOffset: list.nextOffset + page.length,
+    hasMore: data.runs.length > RUNS_PAGE_SIZE,
+  };
+}
+
+// A bare count is a total, so it is printed only when every run is loaded.
+function runsHeading(list) {
+  if (list.hasMore) return `Runs (newest ${list.runs.length} shown; older runs not loaded)`;
+  return `Runs (${list.runs.length})`;
+}
+
 function RunList({ onPick }) {
-  const [runs, setRuns] = useState(null);
+  const [list, setList] = useState(null);
   const [err, setErr] = useState(null);
-  useEffect(() => {
-    fetch("/api/runs?limit=50")
+  const [olderErr, setOlderErr] = useState(null);
+  const [loading, setLoading] = useState(false);
+  // A failed first page has nothing to show, so it takes the screen (`err`). A
+  // failed older page keeps the rows already loaded and reports beside the
+  // button (`olderErr`), which stays enabled for another try.
+  const loadPage = (from) => {
+    setLoading(true);
+    setOlderErr(null);
+    fetch(runsPageUrl(from.nextOffset))
       .then((r) => (r.ok ? r.json() : responseError(r)))
-      .then((data) => setRuns(data.runs))
-      .catch((e) => setErr(e.message));
+      .then((data) => setList(appendRunsPage(from, data)))
+      .catch((e) => (from === NO_RUNS ? setErr : setOlderErr)(e.message))
+      .finally(() => setLoading(false));
+  };
+  useEffect(() => {
+    loadPage(NO_RUNS);
   }, []);
   if (err) return html`<div class="empty">Failed to load runs: ${err}</div>`;
-  if (!runs) return html`<div class="empty">Loading…</div>`;
+  if (!list) return html`<div class="empty">Loading…</div>`;
+  const runs = list.runs;
   if (runs.length === 0) return html`<div class="empty">No runs persisted yet.</div>`;
   return html`
-    <h2>Runs (${runs.length})</h2>
+    <h2>${runsHeading(list)}</h2>
     <table class="runs-table">
       <thead>
         <tr>
@@ -186,6 +247,16 @@ function RunList({ onPick }) {
         )}
       </tbody>
     </table>
+    ${list.hasMore
+      ? html`
+          <div class="older-runs">
+            <button disabled=${loading} onClick=${() => loadPage(list)}>
+              ${loading ? "Loading…" : "Load older runs"}
+            </button>
+            ${olderErr ? html`<span class="older-err">Failed to load older runs: ${olderErr}</span>` : null}
+          </div>
+        `
+      : null}
   `;
 }
 

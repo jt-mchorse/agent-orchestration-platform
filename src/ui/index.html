@@ -45,6 +45,15 @@
     }
     .runs-table tbody tr { cursor: pointer; }
     .runs-table tbody tr:hover { background: var(--card); }
+    /* The "Load older runs" control under the run list (#306). */
+    .older-runs { margin: 14px 0; }
+    .older-runs button {
+      background: var(--card); color: var(--fg);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 12px; font: inherit; cursor: pointer;
+    }
+    .older-runs button:disabled { color: var(--muted); cursor: default; }
+    .older-runs .older-err { color: var(--err); font-size: 12px; margin-left: 10px; }
     .status-finalized { color: var(--accent); }
     .status-aborted   { color: var(--err); }
     .status-running   { color: var(--warn); }
