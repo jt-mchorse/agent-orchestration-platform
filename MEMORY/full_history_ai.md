@@ -3119,3 +3119,24 @@ context_for_next_session:
   - "LOCAL_nvm_NODE_20_9_0_WITH_npm_10_1_0_scripts_capture_demo_sh_DOES_NOT_EXIT_its_cleanup_waits_on_a_server_that_outlives_SIGTERM_so_the_two_capture_demo_test_files_hang_there_they_pass_on_Node_25_5_0_with_npm_11_8_0"
 followups: []
 ---
+
+---
+session: 2026-12-23T08:48Z
+issue: 306
+branch: session/2026-12-23-0841-issue-306
+focus: TRACE_VIEWER_RUN_LIST_FETCHED_ONE_PAGE_OF_50_AND_HEADED_IT_Runs_50_AS_IF_A_TOTAL_NOW_IT_ASKS_FOR_51_PER_PAGE_OFFERS_LOAD_OLDER_RUNS_DEDUPES_BY_run_id_AND_PRINTS_A_BARE_COUNT_ONLY_WHEN_EVERY_RUN_IS_LOADED
+phase: shipped
+delta:
+  files_changed: 4
+  tests_added: 20
+  suite: "1303 passed 14 skipped on Node 25.5.0 (was 1283); Node 20.9.0 1296 passed 14 skipped with the two capture-demo test files excluded; typecheck clean; eval --dry-run rc 0; build rc 0"
+decisions_made: []
+measured: "origin/main 4c16c26, shipped app.js rendered in jsdom (React 18.3.1, htm 3.1.1, scratch install) against createTraceServer over MemoryStore: 120 runs rendered 'Runs (50)' with 50 rows, oldest listed the 71st run, request /api/runs?limit=50. After: 'Runs (newest 50 shown; older runs not loaded)', two clicks, 'Runs (120)' with 120 rows, requests limit=51 at offsets 0, 50, 100; 50 runs still 'Runs (50)' with no button; 0 runs still 'No runs persisted yet.'. Revert of app.js and index.html with tests kept: 19 red / 1 green of 20 (empty-store text control). PR #307."
+context_for_next_session:
+  - "RUN_LIST_PAGING_IS_CLIENT_ONLY_api_runs_STILL_ANSWERS_runs_limit_offset_WITH_NO_total_OR_has_more_adding_one_is_a_JT_decision_not_made"
+  - "test_ui_app_run_list_paging_LIFTS_RUNS_PAGE_SIZE_NO_RUNS_EVERY_TOP_LEVEL_FUNCTION_AND_RunLists_loadPage_CLOSURE_BY_REGEX_keep_loadPage_a_two_space_indented_const_arrow_and_the_fetch_then_then_chain_that_app_response_error_test_also_lifts"
+  - "api_runs_CLAMPS_offset_TO_10000_AND_ECHOES_IT_the_viewer_compares_the_echo_and_shows_an_error_past_the_cap_runs_beyond_it_stay_unlisted"
+  - "RUNS_ARRIVING_BETWEEN_PAGE_LOADS_ARE_NOT_SHOWN_UNTIL_RELOAD_and_more_than_50_arrivals_append_the_overflow_below_older_rows"
+  - "jsdom_RENDER_OF_app_js_WARNS_Invalid_DOM_property_class_AND_missing_key_ON_origin_main_TOO_both_predate_this_change"
+followups: []
+---

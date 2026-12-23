@@ -120,11 +120,16 @@ describe("/api/runs query parameters", () => {
   });
 
   it("the shipped UI's own request still works (control)", async () => {
-    // `src/ui/app.js` hardcodes this exact query; it is the one request the
-    // application actually makes.
+    // Until #306 `src/ui/app.js` hardcoded this exact query.
     const { status, body } = await get("?limit=50");
     expect(status).toBe(200);
     expect(body.limit).toBe(DEFAULT_LIMIT);
+    // Since #306 it asks for one row more than its 50-row page, at an offset;
+    // `test/ui/app-run-list-paging.test.ts` reads the URL out of the source.
+    const paged = await get("?limit=51&offset=50");
+    expect(paged.status).toBe(200);
+    expect(paged.body.limit).toBe(51);
+    expect(paged.body.offset).toBe(50);
   });
 
   it("present-but-empty is now indistinguishable from absent", async () => {
